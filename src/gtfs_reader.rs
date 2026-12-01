@@ -271,7 +271,7 @@ impl RawGtfsReader {
 
         for i in 0..archive.len() {
             let archive_file = archive.by_index(i)?;
-            files.push(archive_file.name().to_owned());
+            files.push(archive_file.name()?.to_string());
 
             for gtfs_file in &[
                 "agency.txt",
@@ -298,7 +298,8 @@ impl RawGtfsReader {
                 "attributions.txt",
                 "licenses.txt",
             ] {
-                let path = std::path::Path::new(archive_file.name());
+                let name = archive_file.name()?;
+                let path = std::path::Path::new(&*name);
                 if path.file_name() == Some(std::ffi::OsStr::new(gtfs_file)) {
                     file_mapping.insert(gtfs_file, i);
                     break;

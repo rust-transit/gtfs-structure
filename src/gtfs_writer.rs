@@ -92,13 +92,15 @@ fn write_file<W, O>(
 ) -> Result<(), Error>
 where
     W: std::io::Write + std::io::Seek,
-    O: Serialize,
+    O: Serialize + Default,
 {
-    if let Ok(objs) = objs
-        && !objs.is_empty()
-    {
+    if let Ok(objs) = objs {
         zip.start_file(file_name, zip::write::SimpleFileOptions::default())?;
-        write_objs(zip, objs, file_name)?;
+        if objs.is_empty() {
+            write_header::<_, O>(zip, file_name)?;
+        } else {
+            write_objs(zip, objs, file_name)?;
+        }
     }
     Ok(())
 }
@@ -112,10 +114,13 @@ where
     W: std::io::Write + std::io::Seek,
     O: Serialize,
 {
-    match objs {
-        Some(objs) => write_file(zip, file_name, objs),
-        None => Ok(()),
+    if let Some(Ok(objs)) = objs
+        && !objs.is_empty()
+    {
+        zip.start_file(file_name, zip::write::SimpleFileOptions::default())?;
+        write_objs(zip, objs, file_name)?;
     }
+    Ok(())
 }
 
 fn write_objs_to_path<O>(
@@ -124,13 +129,15 @@ fn write_objs_to_path<O>(
     objs: &Result<Vec<O>, Error>,
 ) -> Result<(), Error>
 where
-    O: Serialize,
+    O: Serialize + Default,
 {
-    if let Ok(objs) = objs
-        && !objs.is_empty()
-    {
+    if let Ok(objs) = objs {
         let writer = File::create(dir_path.join(file_name))?;
-        write_objs(writer, objs, file_name)?;
+        if objs.is_empty() {
+            write_header::<_, O>(writer, file_name)?;
+        } else {
+            write_objs(writer, objs, file_name)?;
+        }
     }
     Ok(())
 }
@@ -143,10 +150,28 @@ fn write_objs_to_optional_path<O>(
 where
     O: Serialize,
 {
-    match objs {
-        Some(objs) => write_objs_to_path(dir_path, file_name, objs),
-        None => Ok(()),
+    if let Some(Ok(objs)) = objs
+        && !objs.is_empty()
+    {
+        let writer = File::create(dir_path.join(file_name))?;
+        write_objs(writer, objs, file_name)?;
     }
+    Ok(())
+}
+
+fn write_header<W, O>(mut writer: W, file_name: &str) -> Result<(), Error>
+where
+    W: std::io::Write,
+    O: Serialize + Default,
+{
+    let mut data = Vec::new();
+    write_objs(&mut data, [O::default()], file_name)?;
+    let header_len = data
+        .iter()
+        .position(|&b| b == b'\n')
+        .map_or(data.len(), |i| i + 1);
+    writer.write_all(&data[..header_len])?;
+    Ok(())
 }
 
 fn write_objs<W, O>(

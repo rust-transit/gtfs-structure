@@ -147,7 +147,7 @@ impl RawGtfs {
 
     /// Writes the raw GTFS to a local zip archive or local directory
     ///
-    /// The GTFS is zipped if the path ends with `.zip`. Empty files and files that could not be read are not written
+    /// The GTFS is zipped if the path ends with `.zip`. Empty optional files and files that could not be read are not written
     pub fn write_to_path<P>(&self, path: P) -> Result<(), Error>
     where
         P: AsRef<Path>,
@@ -157,7 +157,7 @@ impl RawGtfs {
 
     /// Writes the raw GTFS as a zip archive to any object implementing [std::io::Write] and [std::io::Seek]
     ///
-    /// Empty files and files that could not be read are not written
+    /// Empty optional files and files that could not be read are not written
     pub fn write_to_writer<W: std::io::Write + std::io::Seek>(
         &self,
         writer: W,

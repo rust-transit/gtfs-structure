@@ -665,6 +665,17 @@ fn write_zip() {
 }
 
 #[test]
+fn write_empty_required_files() {
+    let gtfs = RawGtfs::from_path("fixtures/fares_v1").expect("impossible to read gtfs");
+    let mut data = Vec::new();
+    gtfs.write_to_writer(std::io::Cursor::new(&mut data))
+        .expect("impossible to write gtfs");
+
+    let gtfs = Gtfs::from_reader(std::io::Cursor::new(data)).expect("impossible to read gtfs");
+    assert_eq!(0, gtfs.trips.len());
+}
+
+#[test]
 fn write_directory() {
     let gtfs = RawGtfs::from_path("fixtures/basic").expect("impossible to read gtfs");
     let path = std::env::temp_dir().join("gtfs_structures_write_directory");

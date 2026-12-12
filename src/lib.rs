@@ -45,6 +45,7 @@ mod enums;
 pub mod error;
 mod gtfs;
 mod gtfs_reader;
+mod gtfs_writer;
 pub(crate) mod objects;
 mod raw_gtfs;
 mod serde_helpers;

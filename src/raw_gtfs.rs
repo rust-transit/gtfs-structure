@@ -1,5 +1,6 @@
 use crate::Error;
 use crate::GtfsReader;
+use crate::gtfs_writer;
 use crate::objects::*;
 use std::path::Path;
 use web_time::Duration;
@@ -142,6 +143,16 @@ impl RawGtfs {
     /// Mostly an internal function that abstracts reading from an url or local file
     pub fn from_reader<T: std::io::Read + std::io::Seek>(reader: T) -> Result<Self, Error> {
         GtfsReader::default().raw().read_from_reader(reader)
+    }
+
+    /// Writes the raw GTFS as a zip archive to any object implementing [std::io::Write] and [std::io::Seek]
+    ///
+    /// Empty files and files that could not be read are not written
+    pub fn write_to_writer<W: std::io::Write + std::io::Seek>(
+        &self,
+        writer: W,
+    ) -> Result<(), Error> {
+        gtfs_writer::write_to_writer(self, writer)
     }
 
     pub(crate) fn unknown_to_default(&mut self) {

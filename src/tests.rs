@@ -642,3 +642,23 @@ fn read_levels() {
         .expect("level_platform should exist");
     assert_eq!(platform.level_index, -1.0);
 }
+
+#[test]
+fn write_zip() {
+    let gtfs = RawGtfs::from_path("fixtures/basic").expect("impossible to read gtfs");
+    let mut data = Vec::new();
+    gtfs.write_to_writer(std::io::Cursor::new(&mut data))
+        .expect("impossible to write gtfs");
+
+    let gtfs = RawGtfs::from_reader(std::io::Cursor::new(&data)).expect("impossible to read gtfs");
+    assert_eq!(gtfs.files.len(), 16);
+
+    let gtfs = Gtfs::from_reader(std::io::Cursor::new(data)).expect("impossible to read gtfs");
+    assert_eq!(6, gtfs.stops.len());
+    assert_eq!(
+        LocationType::StopArea,
+        gtfs.get_stop("stop1").unwrap().location_type
+    );
+    assert_eq!(Some(48.796_058), gtfs.get_stop("stop2").unwrap().latitude);
+    assert_eq!(None, gtfs.get_stop("stop6").unwrap().latitude);
+}

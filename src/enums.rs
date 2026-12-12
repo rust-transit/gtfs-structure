@@ -686,8 +686,10 @@ pub enum PaymentMethod {
 #[derive(Debug, Serialize, Copy, Clone, PartialEq, Eq, Hash)]
 pub enum ExactTimes {
     /// Frequency-based trips
+    #[serde(rename = "0")]
     FrequencyBased = 0,
     /// Schedule-based trips with the exact same headway throughout the day.
+    #[serde(rename = "1")]
     ScheduleBased = 1,
 }
 
@@ -867,8 +869,10 @@ pub enum FareMediaType {
 #[derive(Debug, Serialize, Copy, Clone, PartialEq, Eq, Hash)]
 pub enum DefaultFareCategory {
     /// Category is not considered the default.
+    #[serde(rename = "0")]
     NotDefault = 0,
     /// Category is considered the default one.
+    #[serde(rename = "1")]
     Default = 1,
 }
 

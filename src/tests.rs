@@ -135,6 +135,7 @@ fn read_frequencies() {
     assert_eq!(1, trip.frequencies.len());
     let frequency = &trip.frequencies[0];
     assert_eq!(19800, frequency.start_time);
+    assert_eq!(Some(ExactTimes::ScheduleBased), frequency.exact_times);
 }
 
 #[test]

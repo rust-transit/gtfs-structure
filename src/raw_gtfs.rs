@@ -145,6 +145,16 @@ impl RawGtfs {
         GtfsReader::default().raw().read_from_reader(reader)
     }
 
+    /// Writes the raw GTFS to a local zip archive or local directory
+    ///
+    /// The GTFS is zipped if the path ends with `.zip`. Empty files and files that could not be read are not written
+    pub fn write_to_path<P>(&self, path: P) -> Result<(), Error>
+    where
+        P: AsRef<Path>,
+    {
+        gtfs_writer::write_to_path(self, path)
+    }
+
     /// Writes the raw GTFS as a zip archive to any object implementing [std::io::Write] and [std::io::Seek]
     ///
     /// Empty files and files that could not be read are not written

@@ -662,3 +662,14 @@ fn write_zip() {
     assert_eq!(Some(48.796_058), gtfs.get_stop("stop2").unwrap().latitude);
     assert_eq!(None, gtfs.get_stop("stop6").unwrap().latitude);
 }
+
+#[test]
+fn write_directory() {
+    let gtfs = RawGtfs::from_path("fixtures/basic").expect("impossible to read gtfs");
+    let path = std::env::temp_dir().join("gtfs_structures_write_directory");
+    gtfs.write_to_path(&path).expect("impossible to write gtfs");
+
+    let gtfs = RawGtfs::from_path(&path).expect("impossible to read gtfs");
+    assert_eq!(gtfs.files.len(), 16);
+    assert_eq!(gtfs.stops.expect("stops missing").len(), 6);
+}

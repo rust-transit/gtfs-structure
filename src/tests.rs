@@ -674,3 +674,35 @@ fn write_directory() {
     assert_eq!(gtfs.files.len(), 16);
     assert_eq!(gtfs.stops.expect("stops missing").len(), 6);
 }
+
+#[test]
+fn rewrite_fixtures() {
+    for path in [
+        "fixtures/basic",
+        "fixtures/fares_v1",
+        "fixtures/fares_v2",
+        "fixtures/interpolated_stop_times",
+        "fixtures/missing_feed_date",
+        "fixtures/only_required_fields",
+        "fixtures/ticketing-extension",
+        "fixtures/with_levels",
+        "fixtures/zips/gtfs.zip",
+        "fixtures/zips/gtfs_with_bom.zip",
+        "fixtures/zips/macosx.zip",
+        "fixtures/zips/metra.zip",
+        "fixtures/zips/subdirectory.zip",
+    ] {
+        let gtfs = RawGtfs::from_path(path).expect("impossible to read gtfs");
+        let mut written = Vec::new();
+        gtfs.write_to_writer(std::io::Cursor::new(&mut written))
+            .expect("impossible to write gtfs");
+
+        // Reading normalizes the data, so only a second write must give the same output
+        let gtfs =
+            RawGtfs::from_reader(std::io::Cursor::new(&written)).expect("impossible to read gtfs");
+        let mut rewritten = Vec::new();
+        gtfs.write_to_writer(std::io::Cursor::new(&mut rewritten))
+            .expect("impossible to write gtfs");
+        assert_eq!(written, rewritten, "{path}");
+    }
+}

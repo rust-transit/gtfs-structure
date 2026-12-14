@@ -262,9 +262,10 @@ pub struct RawStopTime {
     #[serde(default)]
     pub timepoint: TimepointType,
     /// This field is not part of the main GTFS specification, it is part of the Google Transit Ticketing extension.
-    /// Enable or disable buying tickets via a deep link
+    /// An empty or missing value inherits [RawTrip::ticketing_type].
+    /// An explicit `0` overrides the trip, even when tickets are unavailable there.
     #[serde(default)]
-    pub ticketing_type: TicketingType,
+    pub ticketing_type: Option<TicketingType>,
 }
 
 /// The moment where a vehicle, running on [Trip] stops at a [Stop]. See <https://gtfs.org/reference/static/#stopstxt>
@@ -460,8 +461,8 @@ pub struct RawTrip {
     #[serde(default)]
     pub ticketing_trip_id: Option<String>,
     /// This field is not part of the main GTFS specification, it is part of the Google Transit Ticketing extension
-    /// Enable or disable buying tickets via a deep link
-    #[serde(default)]
+    /// An empty or missing value has the same meaning as `0`.
+    #[serde(deserialize_with = "de_with_empty_default", default)]
     pub ticketing_type: TicketingType,
 }
 

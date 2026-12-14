@@ -581,8 +581,15 @@ fn ticketing_extension() {
 
     assert_eq!(gtfs.ticketing_deep_links.unwrap().unwrap().len(), 1);
     assert_eq!(gtfs.ticketing_identifiers.unwrap().unwrap().len(), 3);
+    let trips = gtfs.trips.unwrap();
+    let times = gtfs.stop_times.unwrap();
+    assert_eq!(trips.len(), 2);
+    assert_eq!(trips[0].ticketing_type, TicketingType::Available);
+    assert_eq!(trips[1].ticketing_type, TicketingType::Unavailable);
+    assert_eq!(times[3].ticketing_type, None);
+    assert_eq!(times[4].ticketing_type, Some(TicketingType::Unavailable));
+    assert_eq!(times[5].ticketing_type, Some(TicketingType::Available));
     assert_eq!(gtfs.routes.as_ref().unwrap().len(), 2);
-    assert_eq!(gtfs.trips.unwrap().len(), 2);
     assert_eq!(gtfs.agencies.as_ref().unwrap().len(), 1);
     assert!(
         gtfs.agencies

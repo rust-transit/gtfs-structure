@@ -1,6 +1,6 @@
 /*! The [General Transit Feed Specification](https://gtfs.org/) (GTFS) is a commonly used model to represent public transit data.
 
-This crates brings [serde](https://serde.rs) structures of this model and helpers to read GTFS files.
+This crates brings [serde](https://serde.rs) structures of this model and helpers to read and write GTFS files.
 
 To get started, see [Gtfs].
 
@@ -9,7 +9,7 @@ To get started, see [Gtfs].
 A Gtfs feed is a collection of CSV files (often bundled as a zip file).
 Each file represents a collection of one type (stops, lines, etc.) that have relationships through unique identifiers.
 
-This crate reads a feed, deserializes the objects into Rust structs and verifies the relationships.
+This crate reads a feed, deserializes the objects into Rust structs and verifies the relationships. It’s also possible to write a [RawGtfs] back to a zip file or a directory.
 
 ## Design decisions
 
@@ -45,6 +45,7 @@ mod enums;
 pub mod error;
 mod gtfs;
 mod gtfs_reader;
+mod gtfs_writer;
 pub(crate) mod objects;
 mod raw_gtfs;
 mod serde_helpers;

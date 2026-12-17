@@ -55,6 +55,15 @@ pub enum Error {
         /// The line that could not be parsed by the csv library
         line_in_error: Option<LineError>,
     },
+    /// Impossible to write a CSV file
+    #[error("impossible to write csv file '{file_name}'")]
+    CSVWriteError {
+        /// File name that could not be written as CSV
+        file_name: String,
+        /// The initial error by the csv library
+        #[source]
+        source: csv::Error,
+    },
     /// Error when trying to unzip the GTFS archive
     #[error(transparent)]
     Zip(#[from] zip::result::ZipError),

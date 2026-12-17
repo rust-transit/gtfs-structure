@@ -135,6 +135,7 @@ fn read_frequencies() {
     assert_eq!(1, trip.frequencies.len());
     let frequency = &trip.frequencies[0];
     assert_eq!(19800, frequency.start_time);
+    assert_eq!(Some(ExactTimes::ScheduleBased), frequency.exact_times);
 }
 
 #[test]
@@ -641,4 +642,78 @@ fn read_levels() {
         .get_level("level_platform")
         .expect("level_platform should exist");
     assert_eq!(platform.level_index, -1.0);
+}
+
+#[test]
+fn write_zip() {
+    let gtfs = RawGtfs::from_path("fixtures/basic").expect("impossible to read gtfs");
+    let mut data = Vec::new();
+    gtfs.write_to_writer(std::io::Cursor::new(&mut data))
+        .expect("impossible to write gtfs");
+
+    let gtfs = RawGtfs::from_reader(std::io::Cursor::new(&data)).expect("impossible to read gtfs");
+    assert_eq!(gtfs.files.len(), 16);
+
+    let gtfs = Gtfs::from_reader(std::io::Cursor::new(data)).expect("impossible to read gtfs");
+    assert_eq!(6, gtfs.stops.len());
+    assert_eq!(
+        LocationType::StopArea,
+        gtfs.get_stop("stop1").unwrap().location_type
+    );
+    assert_eq!(Some(48.796_058), gtfs.get_stop("stop2").unwrap().latitude);
+    assert_eq!(None, gtfs.get_stop("stop6").unwrap().latitude);
+}
+
+#[test]
+fn write_empty_required_files() {
+    let gtfs = RawGtfs::from_path("fixtures/fares_v1").expect("impossible to read gtfs");
+    let mut data = Vec::new();
+    gtfs.write_to_writer(std::io::Cursor::new(&mut data))
+        .expect("impossible to write gtfs");
+
+    let gtfs = Gtfs::from_reader(std::io::Cursor::new(data)).expect("impossible to read gtfs");
+    assert_eq!(0, gtfs.trips.len());
+}
+
+#[test]
+fn write_directory() {
+    let gtfs = RawGtfs::from_path("fixtures/basic").expect("impossible to read gtfs");
+    let path = std::env::temp_dir().join("gtfs_structures_write_directory");
+    gtfs.write_to_path(&path).expect("impossible to write gtfs");
+
+    let gtfs = RawGtfs::from_path(&path).expect("impossible to read gtfs");
+    assert_eq!(gtfs.files.len(), 16);
+    assert_eq!(gtfs.stops.expect("stops missing").len(), 6);
+}
+
+#[test]
+fn rewrite_fixtures() {
+    for path in [
+        "fixtures/basic",
+        "fixtures/fares_v1",
+        "fixtures/fares_v2",
+        "fixtures/interpolated_stop_times",
+        "fixtures/missing_feed_date",
+        "fixtures/only_required_fields",
+        "fixtures/ticketing-extension",
+        "fixtures/with_levels",
+        "fixtures/zips/gtfs.zip",
+        "fixtures/zips/gtfs_with_bom.zip",
+        "fixtures/zips/macosx.zip",
+        "fixtures/zips/metra.zip",
+        "fixtures/zips/subdirectory.zip",
+    ] {
+        let gtfs = RawGtfs::from_path(path).expect("impossible to read gtfs");
+        let mut written = Vec::new();
+        gtfs.write_to_writer(std::io::Cursor::new(&mut written))
+            .expect("impossible to write gtfs");
+
+        // Reading normalizes the data, so only a second write must give the same output
+        let gtfs =
+            RawGtfs::from_reader(std::io::Cursor::new(&written)).expect("impossible to read gtfs");
+        let mut rewritten = Vec::new();
+        gtfs.write_to_writer(std::io::Cursor::new(&mut rewritten))
+            .expect("impossible to write gtfs");
+        assert_eq!(written, rewritten, "{path}");
+    }
 }
